@@ -1,143 +1,134 @@
-# Flask Task Manager
+# Python Flask Task Manager – CI/CD Pipeline Using Jenkins & Docker
 
-A combined Flask API and built‑in web UI for creating, reading, updating, and deleting to‑do tasks with optional deadlines.
+## Project Overview
 
-## Features
+This project demonstrates the implementation of an automated CI/CD pipeline for a Python Flask Task Manager application using Jenkins, Docker, Docker Hub and AWS EC2.
 
-* **REST API** for tasks (`/tasks`): create, list, view, update, delete.
-* **Web UI** served at `/`: add, edit, complete, and remove tasks, including setting an optional **deadline**, with a modern Bootstrap design.
-* **Single origin**—no CORS required: back end and front end run together.
-* **SQLite** persistence in `tasks.db`, auto‑initialized on first launch.
+The pipeline automates source code checkout, file transfer, application testing, Docker image creation, image publishing and deployment on an Ubuntu EC2 instance.
 
-## Tech Stack
+## Application Features
 
-* Python 3.x
-* Flask (2.2.2)
-* SQLAlchemy (2.0.x)
-* SQLite
-* Bootstrap 5 + Bootstrap Icons (front‑end)
+- Create new tasks.
+- View existing tasks.
+- Update tasks.
+- Delete tasks.
+- REST API integration.
+- Database persistence.
+- Web-based user interface.
 
-## Project Structure
+## Technologies Used
 
-```
-.
-├── app.py             # Entry point: configures Flask, serves static UI, registers routes
-├── database.py        # DB engine, session setup & init_db()
-├── models.py          # SQLAlchemy Task model (includes title, optional deadline, completed)
-├── routes.py          # Blueprint: API endpoints (GET/POST/PUT/DELETE /tasks)
-├── services.py        # TaskService: business logic & ORM calls
-├── static/            # Front‑end assets
-│   └── index.html     # Single‑page UI, interacts with API (includes deadline picker)
-├── requirements.txt   # Python dependencies
-└── test_routes.py     # Pytest suite for API endpoints (tests include deadline field)
-```
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Framework | Flask |
+| Database | SQLAlchemy |
+| Testing | Pytest |
+| Production Server | Gunicorn |
+| CI/CD | Jenkins |
+| Containerization | Docker |
+| Container Registry | Docker Hub |
+| Cloud Platform | AWS EC2 |
+| Operating System | Ubuntu Linux |
+| Version Control | Git & GitHub |
 
-> **Note:** `tasks.db` is created automatically via `init_db()` when you start the app.
+## CI/CD Pipeline Architecture
 
-## Prerequisites
-
-* **Git** (for cloning & updates)
-
-  * Ubuntu/Debian: `sudo apt-get update && sudo apt-get install git`
-  * macOS (Homebrew): `brew install git`
-  * Windows: [Download Git](https://git-scm.com/download/win)
-* **Python 3.8+**
-
-## Setup & Git Commands
-
-```bash
-# Clone the repo (first time)
-git clone git@github.com:<your-username>/task-manager.git
-cd task-manager
-
-# Pull latest changes
-git pull origin main
-
-# (Optional) Virtual environment
-python3 -m venv venv
-source venv/bin/activate
-
-# Install Python dependencies
-pip install -r requirements.txt
-```
-
-## Running Locally
-
-```bash
-python app.py
-```
-
-* Opens server on **[http://127.0.0.1:5000/](http://127.0.0.1:5000/)**
-* API at `/tasks`
-* UI at `/` (renders `static/index.html`)
-
-## Web UI Usage
-
-1. Navigate to **[http://127.0.0.1:5000/](http://127.0.0.1:5000/)** in your browser.
-2. Add a new task via the **Task Title** field, set an optional **Deadline**, then click **+**.
-3. Toggle a task’s completion with the checkbox.
-4. Edit a task’s **title** or **deadline** with the **✏️ Edit** button (opens a modal).
-5. Remove a task with the **🗑️ Delete** button.
-
-## API Endpoints
-
-All endpoints accept and return JSON.  Responses now include an optional `deadline` field in ISO format (`YYYY-MM-DD`).
-
-| Method | Endpoint      | Description                                      | Request Body                                                           | Response                                 |
-| ------ | ------------- | ------------------------------------------------ | ---------------------------------------------------------------------- | ---------------------------------------- |
-| GET    | `/tasks`      | List all tasks                                   | *None*                                                                 | `[{id, title, deadline, completed}, …]`  |
-| GET    | `/tasks/<id>` | Retrieve a single task                           | *None*                                                                 | `{id, title, deadline, completed}`       |
-| POST   | `/tasks`      | Create a new task                                | `{"title": string, "deadline"?: "YYYY-MM-DD"}`                         | `{id, title, deadline, completed}` (201) |
-| PUT    | `/tasks/<id>` | Update title, deadline, and/or completion status | `{"title"?: string, "deadline"?: "YYYY-MM-DD", "completed"?: boolean}` | `{id, title, deadline, completed}`       |
-| DELETE | `/tasks/<id>` | Delete a task                                    | *None*                                                                 | *Empty body* (204)                       |
-
-### Example cURL
-
-```bash
-# Create with deadline
-echo '{"title":"Buy milk","deadline":"2025-07-31"}' \
-  | curl -X POST http://127.0.0.1:5000/tasks \
-         -H "Content-Type: application/json" \
-         -d @-
-
-# Create without deadline
-echo '{"title":"Walk dog"}' \
-  | curl -X POST http://127.0.0.1:5000/tasks \
-         -H "Content-Type: application/json" \
-         -d @-
-
-# Update title & deadline
-echo '{"title":"Pay bills","deadline":"2025-08-05"}' \
-  | curl -X PUT http://127.0.0.1:5000/tasks/1 \
-         -H "Content-Type: application/json" \
-         -d @-
-
-# Mark complete
-echo '{"completed":true}' \
-  | curl -X PUT http://127.0.0.1:5000/tasks/1 \
-         -H "Content-Type: application/json" \
-         -d @-
-
-# Delete task
-curl -X DELETE http://127.0.0.1:5000/tasks/1
+```text
+Developer
+    |
+    v
+GitHub Repository
+    |
+    v
+Jenkins Controller (Windows)
+    |
+    v
+Git Checkout
+    |
+    v
+Transfer Application Files
+    |
+    v
+Ubuntu EC2 (Remote Docker Server)
+    |
+    v
+Run Automated Tests (Pytest)
+    |
+    v
+Build Docker Image
+    |
+    v
+Push Image to Docker Hub
+    |
+    v
+Pull Image on EC2
+    |
+    v
+Deploy Docker Container
+    |
+    v
+Running Flask Application
 ```
 
-## Testing
+## Jenkins Pipeline Stages
 
-Run the Pytest suite to verify API functionality (including deadline handling):
+1. **Git Checkout:** Retrieves the latest application source code from GitHub.
+2. **Transfer Files:** Transfers application files to the Ubuntu EC2 instance using the Publish Over SSH plugin.
+3. **Run Tests:** Executes automated test cases using Pytest inside a Docker container.
+4. **Docker Build:** Builds a Docker image containing the Flask application and its dependencies.
+5. **Docker Push:** Authenticates with Docker Hub and pushes the versioned image.
+6. **Deploy:** Pulls the image from Docker Hub, replaces the existing container and starts the new application container.
 
-```bash
-pytest test_routes.py
+## Docker Configuration
+
+The application is containerized using a Dockerfile.
+
+```dockerfile
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 5000
+
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:create_app()"]
 ```
 
-## Contributing
+## Application Deployment
 
-1. Fork the repo
-2. Create a feature branch: `git checkout -b feature/foo`
-3. Commit: `git commit -m 'Add foo'`
-4. Push: `git push origin feature/foo`
-5. Open a Pull Request
+The Flask application runs inside a Docker container on Ubuntu EC2.
 
-## License
+**Container port:** 5000
 
-Released under the MIT License.
+**Application URL:**
+
+```text
+http://<EC2-PUBLIC-IP>:5000
+```
+
+Ensure that inbound TCP port 5000 is allowed in the EC2 security group.
+
+## Key DevOps Practices Implemented
+
+- Automated CI/CD pipeline.
+- Automated application testing.
+- Docker-based application packaging.
+- Docker Hub image publishing.
+- Versioned Docker image tags using Jenkins build numbers.
+- Jenkins credential management.
+- Remote deployment on AWS EC2.
+- SSH-based server communication.
+
+## Repository
+
+GitHub: https://github.com/Vaishnavi-Bhoite/python-flask-application-CICD
+
+## Learning Outcomes
+
+Through this project, I gained practical experience in automating the deployment of a Python application, integrating Jenkins with Docker, executing automated tests, managing Docker images and deploying containerized applications on AWS EC2.
